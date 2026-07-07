@@ -1,5 +1,15 @@
 import type { SubtitleCue, SubtitleTrack } from '../types'
 
+const SIZE_SCALE: Record<string, number> = {
+  large: 1.25,
+  medium: 1.0,
+  small: 0.75,
+}
+
+export function resolveSizeScale(size?: string): number {
+  return SIZE_SCALE[size ?? 'medium'] ?? 1
+}
+
 export abstract class BaseRenderer {
   protected canvas: HTMLCanvasElement
   protected ctx: CanvasRenderingContext2D
@@ -7,6 +17,7 @@ export abstract class BaseRenderer {
   protected track: SubtitleTrack | null = null
   protected activeCues: SubtitleCue[] = []
   protected visible = true
+  protected sizeScale = 1
 
   constructor(video: HTMLVideoElement) {
     this.video = video
@@ -31,6 +42,10 @@ export abstract class BaseRenderer {
 
   setTrack(track: SubtitleTrack): void {
     this.track = track
+  }
+
+  setSizeScale(scale: number): void {
+    this.sizeScale = scale
   }
 
   syncSize(): void {

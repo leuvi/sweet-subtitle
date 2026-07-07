@@ -11,7 +11,7 @@ export class TextRenderer extends BaseRenderer {
     const w = this.canvas.width / (window.devicePixelRatio || 1)
     const h = this.canvas.height / (window.devicePixelRatio || 1)
 
-    this.fontSize = Math.max(16, Math.round(h * 0.045))
+    this.fontSize = Math.max(12, 16 * this.sizeScale)
     this.lineHeight = this.fontSize * 1.4
     this.padding = this.fontSize * 0.4
 

@@ -1,7 +1,7 @@
 import { AfterViewInit, Directive, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Output } from '@angular/core'
 import type { SimpleChanges } from '@angular/core'
 import { SweetSubtitle } from '../SweetSubtitle'
-import type { SubtitleCue, SubtitleFormat } from '../types'
+import type { SubtitleCue, SubtitleFormat, SubtitleSize } from '../types'
 
 @Directive({
   selector: 'video[sweetSubtitle]',
@@ -14,6 +14,7 @@ export class SweetSubtitleDirective implements AfterViewInit, OnChanges, OnDestr
   @Input() subtitleOffset = 0
   @Input() subtitleVisible = true
   @Input() subtitleEnableWasm = false
+  @Input() subtitleSize?: SubtitleSize
 
   @Output() subtitleReady = new EventEmitter<void>()
   @Output() subtitleError = new EventEmitter<Error>()
@@ -30,6 +31,7 @@ export class SweetSubtitleDirective implements AfterViewInit, OnChanges, OnDestr
     this.subtitle = new SweetSubtitle(this.host.nativeElement, {
       offset: this.subtitleOffset,
       enableWasm: this.subtitleEnableWasm,
+      size: this.subtitleSize,
     })
 
     this.offReady = this.subtitle.on('ready', () => {
@@ -53,6 +55,10 @@ export class SweetSubtitleDirective implements AfterViewInit, OnChanges, OnDestr
 
     if (changes['subtitleOffset']) {
       this.subtitle.setOffset(this.subtitleOffset)
+    }
+
+    if (changes['subtitleSize'] && this.subtitleSize) {
+      this.subtitle.setSize(this.subtitleSize)
     }
 
     if (changes['subtitleVisible']) {

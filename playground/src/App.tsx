@@ -1,6 +1,6 @@
 import { useRef, useState, useCallback, useEffect } from 'react'
 import { SweetSubtitle, parse, decodeBuffer } from 'sweet-subtitle'
-import type { ASSTrack } from 'sweet-subtitle'
+import type { ASSTrack, SubtitleSize } from 'sweet-subtitle'
 
 export default function App() {
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -21,10 +21,11 @@ export default function App() {
   const [error, setError] = useState('')
   const [dimVideo, setDimVideo] = useState(false)
   const [wasmEnabled, setWasmEnabled] = useState(false)
+  const [size, setSize] = useState<SubtitleSize>('medium')
   const [showFps, setShowFps] = useState(false)
   const [fps, setFps] = useState(0)
 
-  const mountSubtitle = useCallback((content: string, useWasm: boolean) => {
+  const mountSubtitle = useCallback((content: string, useWasm: boolean, subSize: SubtitleSize) => {
     if (!videoRef.current) return
     setError('')
     setReady(false)
@@ -43,7 +44,7 @@ export default function App() {
       setTrackInfo(info)
 
       subRef.current?.destroy()
-      const sub = new SweetSubtitle(videoRef.current, { content, enableWasm: useWasm })
+      const sub = new SweetSubtitle(videoRef.current, { content, enableWasm: useWasm, size: subSize })
       sub.on('ready', () => setReady(true))
       sub.on('error', (err) => setError(err.message))
       sub.on('cuechange', (cues) => setActiveCueCount(cues.length))
@@ -67,16 +68,16 @@ export default function App() {
     const content = decodeBuffer(buffer)
     lastContentRef.current = content
     setSubtitleName(file.name)
-    mountSubtitle(content, wasmEnabled)
-  }, [wasmEnabled, mountSubtitle])
+    mountSubtitle(content, wasmEnabled, size)
+  }, [wasmEnabled, size, mountSubtitle])
 
   const toggleWasm = useCallback(() => {
     const next = !wasmEnabled
     setWasmEnabled(next)
     if (lastContentRef.current) {
-      mountSubtitle(lastContentRef.current, next)
+      mountSubtitle(lastContentRef.current, next, size)
     }
-  }, [wasmEnabled, mountSubtitle])
+  }, [wasmEnabled, size, mountSubtitle])
 
   // FPS counter — only samples while enabled to avoid unnecessary updates.
   useEffect(() => {
@@ -112,6 +113,7 @@ export default function App() {
   }, [])
 
   useEffect(() => { subRef.current?.setOffset(offset) }, [offset])
+  useEffect(() => { subRef.current?.setSize(size) }, [size])
   useEffect(() => {
     if (visible) subRef.current?.show()
     else subRef.current?.hide()
@@ -191,6 +193,20 @@ export default function App() {
             WASM: {wasmEnabled ? 'ON' : 'OFF'}
           </button>
 
+          <div className="flex items-center gap-1">
+            {(['large', 'medium', 'small'] as const).map((s) => (
+              <button
+                key={s}
+                onClick={() => setSize(s)}
+                className={`px-2.5 py-1 rounded text-xs transition ${
+                  size === s ? 'bg-indigo-600 text-white' : 'bg-gray-700 text-gray-400 hover:bg-gray-600'
+                }`}
+              >
+                {s === 'large' ? '大' : s === 'medium' ? '中' : '小'}
+              </button>
+            ))}
+          </div>
+
           <button
             onClick={() => setShowFps(!showFps)}
             className={`px-3 py-1 rounded text-sm transition font-mono ${
@@ -233,14 +249,17 @@ export default function App() {
                 ref={videoRef}
                 src={videoUrl}
                 controls
-                className="w-full"
+                width={960}
+                height={540}
+                className="block"
+                style={{ width: '960px', height: '540px' }}
               />
               {dimVideo && (
                 <div className="absolute inset-0 bg-black/70 pointer-events-none" />
               )}
             </>
           ) : (
-            <div className="flex flex-col items-center justify-center h-96 text-gray-600 gap-2">
+            <div className="flex flex-col items-center justify-center h-[540px] text-gray-600 gap-2">
               <svg className="w-12 h-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
               </svg>

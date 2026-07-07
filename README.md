@@ -22,6 +22,7 @@ One package for all usage modes:
 - **Text decorations** — underline (`\u`), strikeout (`\s`)
 - **Scale transforms** — horizontal scale (`\fscx`), vertical scale (`\fscy`)
 - **Auto text wrapping** — long lines wrap within video bounds
+- **Font size control** — `medium` (default) / `large` / `small` scaling for both text and ASS renderers
 - **Encoding detection** — UTF-8, UTF-16LE/BE (with BOM), GBK auto-detection
 - **Rust WASM bundled** — WASM binary ships inside the package, zero extra config for users
 - **Lightweight** — zero runtime dependencies, tree-shakeable ESM/CJS dual output
@@ -116,6 +117,7 @@ console.log(track.cues) // [{ id, start, end, text }, ...]
 | `content` | `string` | Subtitle text content |
 | `format` | `'srt' \| 'vtt' \| 'ass' \| 'sbv' \| 'ttml'` | Force format (auto-detected if omitted) |
 | `offset` | `number` | Time offset in seconds |
+| `size` | `'large' \| 'medium' \| 'small'` | Font size scale (default: `'medium'`) |
 | `encoding` | `string` | Force text decoding encoding for URL-loaded subtitles, e.g. `utf-8`, `utf-16le`, `gbk` |
 | `fallbackEncodings` | `string[]` | Custom decode fallback chain for URL-loaded subtitles (default: `['gbk', 'big5', 'shift_jis']`) |
 
@@ -129,6 +131,7 @@ console.log(track.cues) // [{ id, start, end, text }, ...]
 | `hide()` | Hide subtitle overlay |
 | `destroy()` | Remove overlay and stop rendering |
 | `setOffset(seconds)` | Adjust subtitle timing |
+| `setSize(size)` | Set font size scale: `'large'` / `'medium'` / `'small'` |
 | `once(event, callback)` | Subscribe once and auto-unsubscribe |
 | `on(event, callback)` | Subscribe to events, returns `unsubscribe` |
 | `off(event, callback)` | Unsubscribe |

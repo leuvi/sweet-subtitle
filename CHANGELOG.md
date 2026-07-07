@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.0] - 2026-07-07
+
+### Added
+
+- Font size control via `size` option (`'large' | 'medium' | 'small'`, default: `'medium'`)
+- `setSize(size)` instance method for runtime switching without reloading
+- `SubtitleSize` type export
+- Size scale support across all renderers (TextRenderer + ASSRenderer) and framework adapters (React / Vue / Angular)
+
+### Changed
+
+- TextRenderer font size base recalibrated to fixed 16px baseline (large=20px, medium=16px, small=12px)
+- ASSRenderer font size anchored to 16px baseline with relative scaling from ASS style fontsize
+- Playground video fixed to 960×540 for consistent debugging
+
 ## [1.0.1] - 2026-04-24
 
 ### Added

@@ -68,6 +68,11 @@ export class ASSRenderer extends BaseRenderer {
   private styleMap = new Map<string, ASSStyle>()
   private scaleX = 1
   private scaleY = 1
+  private static readonly BASE_FONT_SIZE = 16
+
+  setSizeScale(scale: number): void {
+    this.sizeScale = scale
+  }
 
   setTrack(track: ASSTrack): void {
     super.setTrack(track)
@@ -120,7 +125,7 @@ export class ASSRenderer extends BaseRenderer {
 
     for (const dialogue of dialogues) {
       const style = this.resolveStyle(dialogue.style)
-      const fontSize = style.fontsize * this.scaleY
+      const fontSize = ASSRenderer.BASE_FONT_SIZE * (style.fontsize / 20) * this.scaleY * this.sizeScale
       const lineHeight = fontSize * 1.3
       const lines = this.getDialogueLines(dialogue)
       const totalHeight = lines.length * lineHeight
@@ -214,7 +219,7 @@ export class ASSRenderer extends BaseRenderer {
     const { dialogue, style } = layout
     const ctx = this.ctx
     const baseComputed = this.computeBaseStyle(style)
-    const fontSize = style.fontsize * this.scaleY
+    const fontSize = ASSRenderer.BASE_FONT_SIZE * (style.fontsize / 20) * this.scaleY * this.sizeScale
     const lineHeight = fontSize * 1.3
     const lines = this.getDialogueLines(dialogue)
     const alignment = this.getAlignment(dialogue, style)

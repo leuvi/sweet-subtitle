@@ -1,6 +1,7 @@
 import type { SubtitleCue, SubtitleFormat, SubtitleTrack, SweetSubtitleEventMap, SweetSubtitleOptions } from './types'
 import { parse, detectFormat } from './parser'
 import { BaseRenderer } from './renderer/base'
+import { resolveSizeScale } from './renderer/base'
 import { TextRenderer } from './renderer/text'
 import { ASSRenderer } from './renderer/ass/index'
 import { decodeBuffer } from './encoding'
@@ -12,6 +13,7 @@ export class SweetSubtitle {
   private renderer: BaseRenderer | null = null
   private track: SubtitleTrack | null = null
   private offset = 0
+  private sizeScale = 1
   private encoding?: string
   private fallbackEncodings?: string[]
   private rafId = 0
@@ -22,6 +24,7 @@ export class SweetSubtitle {
   constructor(video: HTMLVideoElement, options?: SweetSubtitleOptions) {
     this.video = video
     this.offset = options?.offset ?? 0
+    this.sizeScale = resolveSizeScale(options?.size)
     this.encoding = options?.encoding
     this.fallbackEncodings = options?.fallbackEncodings
     setWasmEnabled(options?.enableWasm ?? false)
@@ -79,6 +82,7 @@ export class SweetSubtitle {
     }
 
     if (this.renderer) {
+      this.renderer.setSizeScale(this.sizeScale)
       this.renderer.mount()
       this.startLoop()
       this.observeResize()
@@ -118,6 +122,11 @@ export class SweetSubtitle {
 
   setOffset(seconds: number): void {
     this.offset = seconds
+  }
+
+  setSize(size: 'large' | 'medium' | 'small'): void {
+    this.sizeScale = resolveSizeScale(size)
+    this.renderer?.setSizeScale(this.sizeScale)
   }
 
   show(): void {

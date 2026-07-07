@@ -61,6 +61,7 @@ export function useSweetSubtitle(
     const instance = new SweetSubtitle(video, {
       offset: options.offset,
       enableWasm: options.enableWasm,
+      size: options.size,
     })
 
     subtitle.value = instance
@@ -84,6 +85,16 @@ export function useSweetSubtitle(
       (offset) => {
         if (typeof offset === 'number') {
           instance.setOffset(offset)
+        }
+      },
+      { immediate: true }
+    )
+
+    watch(
+      () => options.size,
+      (size) => {
+        if (size) {
+          instance.setSize(size)
         }
       },
       { immediate: true }

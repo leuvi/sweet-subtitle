@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import { SweetSubtitle } from '../SweetSubtitle'
-import type { SubtitleCue, SubtitleFormat, SweetSubtitleOptions } from '../types'
+import type { SubtitleCue, SubtitleFormat, SubtitleSize, SweetSubtitleOptions } from '../types'
 
 export interface UseSweetSubtitleOptions extends Omit<SweetSubtitleOptions, 'src' | 'content'> {
   src?: string
@@ -47,6 +47,7 @@ export function useSweetSubtitle(
     const subtitle = new SweetSubtitle(video, {
       offset: options.offset,
       enableWasm: options.enableWasm,
+      size: options.size,
     })
     subtitleRef.current = subtitle
 
@@ -76,6 +77,12 @@ export function useSweetSubtitle(
       subtitleRef.current = null
     }
   }, [videoRef, options.enableWasm])
+
+  useEffect(() => {
+    if (subtitleRef.current && options.size) {
+      subtitleRef.current.setSize(options.size)
+    }
+  }, [options.size])
 
   useEffect(() => {
     if (subtitleRef.current && typeof options.offset === 'number') {

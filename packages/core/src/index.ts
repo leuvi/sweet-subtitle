@@ -3,6 +3,7 @@ export { parse, detectFormat, parseSRT, parseVTT, parseASS, parseSBV, parseTTML 
 export { decodeBuffer, detectEncoding } from './encoding'
 export type {
   SubtitleFormat,
+  SubtitleSize,
   SubtitleCue,
   SubtitleTrack,
   SweetSubtitleOptions,

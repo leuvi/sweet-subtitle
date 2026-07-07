@@ -1,5 +1,7 @@
 export type SubtitleFormat = 'srt' | 'vtt' | 'ass' | 'sbv' | 'ttml'
 
+export type SubtitleSize = 'large' | 'medium' | 'small'
+
 export interface SubtitleCue {
   id: string
   start: number
@@ -200,6 +202,7 @@ export interface SweetSubtitleOptions {
   format?: SubtitleFormat
   offset?: number
   enableWasm?: boolean
+  size?: SubtitleSize
   encoding?: string
   fallbackEncodings?: string[]
 }
